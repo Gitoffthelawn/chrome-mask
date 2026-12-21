@@ -11,10 +11,9 @@ const REMOTE_STORAGE_HOST = "https://chrome-mask-remote-storage.0b101010.service
 const REMOTE_STORAGE_PATH = "current-chrome-major-version.txt";
 
 async function run() {
-  const { S3_ACCESS_KEY_ID, S3_BUCKET, S3_ENDPOINT, S3_SECRET_ACCESS_KEY } = process.env;
-
-  if (!(S3_ACCESS_KEY_ID && S3_BUCKET && S3_ENDPOINT && S3_SECRET_ACCESS_KEY)) {
-    throw new Error("missing env vars. required: S3_ACCESS_KEY_ID, S3_BUCKET, S3_ENDPOINT, S3_SECRET_ACCESS_KEY");
+  const { PURRBLISH_DEPLOY_PASSWORD } = process.env;
+  if (!PURRBLISH_DEPLOY_PASSWORD) {
+    throw new Error("missing env var PURRBLISH_DEPLOY_PASSWORD");
   }
 
   try {
@@ -40,27 +39,21 @@ async function run() {
       return;
     }
 
-    console.info(`remote settings show version ${storageResponse}, update required`);
-
-    const S3 = new S3Client({
-      region: "auto",
-      endpoint: `https://${S3_ENDPOINT}`,
-      credentials: {
-        accessKeyId: S3_ACCESS_KEY_ID,
-        secretAccessKey: S3_SECRET_ACCESS_KEY,
-      },
+    console.info(`remote settings show version ${storageResponse}, updating...`);
+    const res = await fetch(storageRequestUrl.toString(), {
+      body: currentMajor.toString(),
+      method: "PUT",
+      headers: new Headers({
+        authorization: `Basic ${Buffer.from("_:" + PURRBLISH_DEPLOY_PASSWORD).toString("base64")}`,
+      }),
     });
 
-    console.info("pushing new version number to remote storage");
-    const putObjectCommand = new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: REMOTE_STORAGE_PATH,
-      ContentType: "text/plain",
-      Body: currentMajor,
-    });
-    const response = await S3.send(putObjectCommand);
-
-    console.info(`success, version_id=${response.VersionId}`);
+    if (res.status != 204) {
+      console.error(`unexpected status code: ${res.status}`);
+      console.error(await res.text());
+    } else {
+      console.info("success");
+    }
   } catch (ex) {
     console.error("update task failed");
     throw ex;
