@@ -15,7 +15,7 @@
     "webext-lint": "npx web-ext lint -s src/"
   },
   "devDependencies": {
-    "prettier": "3.9.5",
-    "web-ext": "10.5.0"
+    "prettier": "3.10.3",
+    "web-ext": "10.10.0"
   }
 }
