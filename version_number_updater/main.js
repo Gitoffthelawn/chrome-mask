@@ -1,5 +1,3 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-
 const API_HOST = "https://versionhistory.googleapis.com";
 const API_PATH = "v1/chrome/platforms/win64/channels/stable/versions/all/releases";
 const API_SEARCH_PARAMS = new URLSearchParams([
