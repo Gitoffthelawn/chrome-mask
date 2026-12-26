@@ -38,7 +38,7 @@ async function run() {
     }
 
     console.info(`remote settings show version ${storageResponse}, updating...`);
-    const res = await fetch(storageRequestUrl.toString(), {
+    const res = await fetch(storageRequestUrl, {
       body: currentMajor.toString(),
       method: "PUT",
       headers: new Headers({
